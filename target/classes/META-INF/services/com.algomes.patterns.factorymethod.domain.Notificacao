@@ -1,4 +1,0 @@
-com.algomes.patterns.factorymethod.serviceloader.providers.EmailNotificacaoSL
-com.algomes.patterns.factorymethod.serviceloader.providers.SmsNotificacaoSL
-com.algomes.patterns.factorymethod.serviceloader.providers.PushNotificacaoSL
-com.algomes.patterns.factorymethod.serviceloader.providers.WhatsAppNotificacaoSL
