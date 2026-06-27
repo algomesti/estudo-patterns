@@ -63,3 +63,34 @@ public double calcularFrete(double peso) {
 - Princípio	Como o Strategy ajuda Open/Closed	Novas transportadoras = nova classe, sem modificar as existentes
 - Single Responsibility	Cada strategy tem uma única razão para mudar
 - Dependency Inversion	O Context depende da interface, não da implementação concreta
+
+## Strategy no mundo real
+
+  Strategy está em todo lugar onde o comportamento precisa variar sem mudar quem chama:
+
+    ┌──────────────────────────────────────────┬─────────────────────────────────────────────────────┐
+    │               Abstração                  │                  Strategy clássico                  │
+    ├──────────────────────────────────────────┼─────────────────────────────────────────────────────┤
+    │ Collections.sort(list, comparator)       │ Comparator é a estratégia de ordenação              │
+    ├──────────────────────────────────────────┼─────────────────────────────────────────────────────┤
+    │ Spring Security AuthenticationProvider   │ Cada provider é uma estratégia de autenticação      │
+    ├──────────────────────────────────────────┼─────────────────────────────────────────────────────┤
+    │ Spring PlatformTransactionManager        │ JPA, JDBC, JTA — estratégias de transação           │
+    ├──────────────────────────────────────────┼─────────────────────────────────────────────────────┤
+    │ Cálculo de impostos (ICMS, ISS, IR)      │ Cada regime fiscal é uma estratégia                 │
+    ├──────────────────────────────────────────┼─────────────────────────────────────────────────────┤
+    │ Compressão (ZIP, GZIP, LZ4)              │ Algoritmo trocável sem mudar quem comprime          │
+    └──────────────────────────────────────────┴─────────────────────────────────────────────────────┘
+
+  No Spring, você usa Strategy toda vez que injeta uma interface e o container decide qual implementação entregar em runtime:
+
+  ```java
+  // Você depende da interface — o Spring injeta a estratégia correta
+  @Autowired
+  private PagamentoGateway gateway; // Stripe? PagSeguro? PIX? → estratégia
+
+  // Trocar de Stripe para PagSeguro = trocar o @Bean registrado. Zero mudança aqui.
+  gateway.processar(pedido);
+```
+
+Sempre que vejo um switch em cima de tipo para decidir comportamento, é candidato a Strategy.

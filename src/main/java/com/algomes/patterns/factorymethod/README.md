@@ -163,41 +163,42 @@ mvn exec:java -Dexec.mainClass="com.algomes.patterns.factorymethod.serviceloader
 mvn exec:java -Dexec.mainClass="com.algomes.patterns.factorymethod.serviceloader.ComPatternServiceLoader" -Dexec.args="WHATSAPP" -q
 ```
 
----
 
-## Para a entrevista
+## Factory Method no mundo real
 
-> "Factory Method é sobre tirar o `new` do lugar errado. Quem consome uma
-> notificação não precisa saber como ela é construída — essa decisão pertence
-> à Factory. Isso permite trocar Email por qualquer outro canal sem tocar
-> em quem envia."
+Factory Method aparece sempre que o framework precisa criar objetos sem saber qual implementação concreta usar:
 
----
+```
+    ┌───────────────────────────────────────┬─────────────────────────────────────────────────────────────────────────┐
+    │               Abstração               │                     Factory Method clássico                             │
+    ├───────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+    │ DriverManager.getConnection(url) JDBC │ Retorna Connection — MySQL, PostgreSQL ou H2, transparente pra quem usa │
+    ├───────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+    │ LoggerFactory.getLogger(Classe) SLF4J │ Retorna Logger — Log4j, Logback ou JUL, sem quem usa precisar saber     │
+    ├───────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+    │ Calendar.getInstance()                │ Retorna GregorianCalendar ou JapaneseCalendar conforme o Locale         │
+    ├───────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+    │ @Bean em @Configuration (Spring)      │ O método é o factory method — Spring decide quando e como chamar        │
+    ├───────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────┤
+    │ ApplicationContext.getBean(tipo)      │ BeanFactory cria e entrega a implementação registrada                   │
+    └───────────────────────────────────────┴─────────────────────────────────────────────────────────────────────────┘
+```
 
-## Desafio
+No Spring, métodos `@Bean` são factory methods — quem usa PagamentoGateway  não sabe o que está dentro:
 
-Crie os arquivos em `src/main/java/com/algomes/patterns/factorymethod/`.
+```java
+  @Configuration
+  public class PagamentoConfig {
 
-**Parte 1 — SemPattern.java**
+      @Bean
+      public PagamentoGateway pagamentoGateway() {
+          return new StripeGateway(apiKey);
+          // trocar para PagSeguro = mudar só aqui
+          // quem injeta PagamentoGateway não toca em nada
+      }
+  }
+```
 
-Implemente um método `notificar(String tipo, String mensagem)` usando if/else que:
-- Cria diretamente `EmailNotificacao`, `SMSNotificacao` ou `PushNotificacao`
-- Chama `enviar(mensagem)` em cada uma
+Factory Method é sobre tirar o new do lugar errado. Quem consome não precisa saber como o objeto é construído."
 
-No main, aceite o tipo como argumento e envie a mensagem `"Sua prova começa em 30 minutos!"`.
 
-Sinta o problema: o que você precisaria mudar para adicionar `WhatsAppNotificacao`?
-
-**Parte 2 — ComPatternGoF.java**
-
-Implemente usando Factory Method GoF. Você vai precisar de:
-
-1. Interface `Notificacao` com método `enviar(String mensagem)` e `getTipo()`
-2. Três implementações: `EmailNotificacao`, `SmsNotificacao`, `PushNotificacao`
-3. Classe abstrata `NotificacaoFactory` com:
-   - Método abstrato `criarNotificacao(): Notificacao` ← o factory method
-   - Método concreto `notificar(String mensagem)` que chama `criarNotificacao()` e depois `enviar()`
-4. Três factories concretas: `EmailFactory`, `SmsFactory`, `PushFactory`
-5. `main` que cria cada factory e chama `notificar()` sem nenhum if/else
-
-Teste final: adicione `WhatsAppFactory`. Perceba que não tocou em nenhuma classe existente.

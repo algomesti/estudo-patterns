@@ -140,3 +140,36 @@ RelatorioAluno relatorio = new RelatorioAluno
   │ Open/Closed           │ Adicionar campos opcionais não quebra construtores existentes │
   └───────────────────────┴───────────────────────────────────────────────────────────────┘
 ```
+
+### Builder no mundo real
+
+Builder aparece em todo lugar onde objetos complexos precisam ser construídos de forma legível e segura:
+
+```
+    ┌───────────────────────────────────────────┬──────────────────────────────────────────────────────────────────┐
+    │                Abstração                  │                       Builder clássico                           │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ StringBuilder                             │ Constrói String incrementalmente, sem objetos intermediários     │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ HttpRequest.newBuilder() (Java 11)        │ Configura URL, headers e timeout antes do build()                │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ UriComponentsBuilder (Spring)             │ Monta URLs com path, query params e encoding de forma segura     │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ ResponseEntity.ok().header(...).body(dto) │ Fluent API para montar resposta HTTP em Spring MVC               │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ MockMvcRequestBuilders (Spring Test)      │ Monta requisições de teste encadeando configurações              │
+    ├───────────────────────────────────────────┼──────────────────────────────────────────────────────────────────┤
+    │ Lombok @Builder                           │ Gera o inner Builder automaticamente em tempo de compilação      │
+    └───────────────────────────────────────────┴──────────────────────────────────────────────────────────────────┘
+```
+
+No Spring MVC, você usa Builder toda vez que monta um `ResponseEntity`:
+
+  ```java
+  return ResponseEntity
+      .status(HttpStatus.CREATED)
+      .header("X-Request-Id", requestId)
+      .body(relatorioDto);
+  // objeto só existe quando .body() é chamado — nunca em estado incompleto
+```
+Builder é sobre garantir que o objeto só exista em estado válido, sem construtores com 10 parâmetros.
